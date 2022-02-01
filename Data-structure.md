@@ -4,7 +4,7 @@
 discusses two approaches for storing parameters in a netCDF file.
 This wiki page lists the pros & cons.
 Please feel free to edit for adding counter-arguments, _etc._
-Note that this page intentionally omits arguments about performances
+Note that this page intentionally omits arguments about performance
 because we have not done any benchmark for supporting a layout or the other.
 
 ## Layout 1: all parameters in a single variable
@@ -52,7 +52,7 @@ group: Canada {
 * Introduce an indirection level:
   * Parameter name, unit, _etc._ are not directly on the variable declaration.
   * The content of `data` can be understood only by parsing global attributes using a naming convention.
-  * Naming convention is more fragile than attributes associated directly on the variable.
+  * Naming convention is more fragile than attributes associated directly to the variable.
 * This is an uncommon way to store data in a netCDF file:
   * Software that are not GGXF-aware may have more difficulties to display those data.
   * Human readers not familiar with GGXF may need more effort for understanding the data.
@@ -60,7 +60,7 @@ group: Canada {
 * Mapping from parameters to CRS axes is ambiguous.
   How do we know that `latitudeOffset` contains the values for the first CRS axis?
   * We could match parameter name with CRS axis name, but this is fragile.
-  * We could assume that parameters are listed in same order than CRS axes,
+  * We could assume that parameters are listed in the same order than CRS axes,
     but how do we know that `latitudeOffsetUncertainty` is the beginning
     of a new set of parameters to associate to CRS axes and not a standalone parameter?
 
@@ -73,6 +73,7 @@ A straightforward and unambiguous mechanism could be to assign a netCDF dimensio
 Every parameters for which there is one value per CRS axis should have an axis dimension.
 In a two-dimensional grid, we would have a 3-dimensional netCDF variable such as `float offset(j, i, axis)`.
 In a three-dimensional grid, we would have a 4-dimensional netCDF variable such as `float offset(k, j, i, axis)`, _etc._
+(note that grid dimension is independent of CRS dimension).
 The axis dimension is always last in the list of netCDF dimensions.
 
 Example (simplified):
@@ -105,7 +106,7 @@ group: Canada {
 
 ### Pros
 
-* Closer the common pattern in netCDF files:
+* Closer to the common pattern in netCDF files:
   * Software/human would probably display/understand those data with less effort.
   * Would allow us to also leverage existing practices for data packing, _etc._
 * No need for the indirection level introduced by the `parameters` attributes.
@@ -119,7 +120,7 @@ group: Canada {
 * Nothing force data producers to use a consistent set of variables in all sub-groups.
 * Units of measurement (or other attributes) is repeated in each variable
   and could be inconsistent between two sub-groups.
-* Can not determine easily to content of the whole file;
+* Can not determine easily the content of the whole file;
   we have to inspect and combine the content of each sub-group.
   * Counter-argument: could be addressed by discovery metadata.
 
@@ -139,10 +140,10 @@ below is what may look like ISO 19115-like discovery metadata
 :metadata.identificationInfo.extent.geographicElement.eastBoundLongitude = … ;
 :metadata.identificationInfo.extent.geographicElement.southBoundLatitude = … ;
 :metadata.identificationInfo.extent.geographicElement.northBoundLatitude = … ;
-:metadata.contentInfo.extent.attributeGroup.attributes[0].description = "Offset" ;
-:metadata.contentInfo.extent.attributeGroup.attributes[0].units = "arc-second" ;
-:metadata.contentInfo.extent.attributeGroup.attributes[1].description = "Offset uncertainty" ;
-:metadata.contentInfo.extent.attributeGroup.attributes[1].units = "metre" ;
+:metadata.contentInfo.extent.attributeGroup.attribute[0].description = "Offset" ;
+:metadata.contentInfo.extent.attributeGroup.attribute[0].units = "arc-second" ;
+:metadata.contentInfo.extent.attributeGroup.attribute[1].description = "Offset uncertainty" ;
+:metadata.contentInfo.extent.attributeGroup.attribute[1].units = "metre" ;
 ```
 
 Those metadata are only for informative purposes (discovery) and are not expected to be used for processing.
